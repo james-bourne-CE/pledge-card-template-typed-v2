@@ -13,6 +13,39 @@ content="width=device-width, initial-scale=1.0">
 
 <script src="config.js"></script>
 
+/* Branded pledge card preview */
+
+#pledgePreview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin: 20px auto;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #eeeeee;
+}
+
+#previewBackground {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#previewText {
+    position: absolute;
+    left: 12%;
+    top: 22%;
+    width: 76%;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: clamp(14px, 2.5vw, 30px);
+    font-weight: bold;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 <style>
 
 *{
@@ -133,7 +166,12 @@ button:disabled{
         <h1 id="title">
             I pledge to...
         </h1>
-
+        
+<div id="pledgePreview">
+    <img id="previewBackground" alt="Pledge card preview">
+    <div id="previewText"></div>
+</div>
+        
         <label>
             Name *
         </label>
@@ -341,6 +379,19 @@ if (!response.ok) {
 
 </script>
 
+// Load the client background image
+document.getElementById('previewBackground').src =
+    CONFIG.imageFile;
+
+// Update the preview as the attendee types
+document.getElementById('pledge')
+    .addEventListener('input', function () {
+
+        document.getElementById('previewText').textContent =
+            this.value;
+
+    });
+    
 </body>
 
 </html>
