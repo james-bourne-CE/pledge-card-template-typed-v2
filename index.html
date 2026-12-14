@@ -385,15 +385,20 @@ if (!response.ok) {
 // Load the client background image
 
 
-// Update the preview as the attendee types
-document.getElementById('pledge')
-    .addEventListener('input', function () {
+// Update the live pledge preview
 
-        document.getElementById('previewText').textContent =
-            this.value;
+const pledgeInput = document.getElementById('pledge');
+const previewText = document.getElementById('previewText');
 
-    });
+function updatePreview() {
+    previewText.textContent = pledgeInput.value;
+}
 
+pledgeInput.addEventListener('input', updatePreview);
+
+// Update preview when the page first loads
+updatePreview();
+    
 <script>
     
 </body>
