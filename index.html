@@ -315,25 +315,33 @@ submitButton.disabled = true;
 submitButton.innerHTML =
     'Submitting...';
 
+// Generate PNG without downloading
+const imageData = await downloadTestPNG(false);
 
-    const payload = {
+if (!imageData) {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Submit Pledge';
+    alert('Could not generate the pledge image.');
+    return;
+}
 
-        eventName:
-            CONFIG.eventName,
+const fileName =
+    'pledge_' +
+    Date.now() +
+    '_' +
+    crypto.randomUUID() +
+    '.png';
 
-        name:
-            name,
 
-        email:
-            email,
-
-        pledge:
-            pledge,
-
-        submitted:
-            new Date()
-            .toISOString()
-    };
+   const payload = {
+    eventName: CONFIG.eventName,
+    name: name,
+    email: email,
+    pledge: pledge,
+    submitted: new Date().toISOString(),
+    fileName: fileName,
+    imageData: imageData
+};
 
     const response = await fetch(
     CONFIG.submitUrl,
@@ -406,7 +414,7 @@ pledgeInput.addEventListener('input', updatePreview);
 updatePreview();
 
 // Generate a full-resolution pledge card PNG
-async function downloadTestPNG() {
+async function downloadTestPNG(download = true) {
 
     const bg = document.getElementById('previewBackground');
     const preview = document.getElementById('pledgePreview');
@@ -486,13 +494,18 @@ async function downloadTestPNG() {
         }
     }
 
-    // Download PNG
+   // Generate the PNG data
+const dataUrl = exportCanvas.toDataURL('image/png');
+
+// Download only when using the test button
+if (download) {
     const link = document.createElement('a');
-
     link.download = 'test-pledge.png';
-    link.href = exportCanvas.toDataURL('image/png');
-
+    link.href = dataUrl;
     link.click();
+}
+
+return dataUrl.split(',')[1];
 }
     
 </script>
