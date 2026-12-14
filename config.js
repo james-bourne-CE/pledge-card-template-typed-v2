@@ -10,7 +10,7 @@ const CONFIG = {
 
 	requireEmail: false,
 
-	imageFile: "background.png",
+	imageFile: "background2.png",
 
 	thankYouMessage:
 		"Thank you for your pledge."
