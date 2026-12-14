@@ -215,6 +215,10 @@ button:disabled{
 
         </div>
 
+        <button type="button" onclick="downloadTestPNG()">
+        Download Test PNG
+        </button>
+        
         <button
             onclick="submitPledge()">
 
@@ -400,6 +404,96 @@ pledgeInput.addEventListener('input', updatePreview);
 
 // Update preview when the page first loads
 updatePreview();
+
+// Generate a full-resolution pledge card PNG
+async function downloadTestPNG() {
+
+    const bg = document.getElementById('previewBackground');
+    const preview = document.getElementById('pledgePreview');
+    const text = document.getElementById('previewText');
+
+    if (!bg.complete || !bg.naturalWidth) {
+        alert("Background image hasn't loaded yet.");
+        return;
+    }
+
+    const pledge = document.getElementById('pledge').value.trim();
+
+    if (!pledge) {
+        alert("Please type a pledge first.");
+        return;
+    }
+
+    const exportCanvas = document.createElement('canvas');
+
+    exportCanvas.width = bg.naturalWidth;
+    exportCanvas.height = bg.naturalHeight;
+
+    const ctx = exportCanvas.getContext('2d');
+
+    // Draw original full-resolution background
+    ctx.drawImage(bg, 0, 0);
+
+    // Calculate text position using the live preview
+    const previewRect = preview.getBoundingClientRect();
+    const textRect = text.getBoundingClientRect();
+    const styles = window.getComputedStyle(text);
+
+    const scaleX = exportCanvas.width / previewRect.width;
+    const scaleY = exportCanvas.height / previewRect.height;
+
+    const x = (textRect.left - previewRect.left) * scaleX;
+    const y = (textRect.top - previewRect.top) * scaleY;
+
+    const fontSize = parseFloat(styles.fontSize) * scaleY;
+    const lineHeight = parseFloat(styles.lineHeight) * scaleY;
+    const maxWidth = textRect.width * scaleX;
+
+    ctx.fillStyle = styles.color;
+    ctx.font = `${styles.fontWeight} ${fontSize}px ${styles.fontFamily}`;
+    ctx.textBaseline = 'top';
+
+    // Wrap pledge text to fit the preview width
+    const paragraphs = pledge.split('\n');
+    let currentY = y;
+
+    for (const paragraph of paragraphs) {
+
+        if (!paragraph.trim()) {
+            currentY += lineHeight;
+            continue;
+        }
+
+        const words = paragraph.split(/\s+/);
+        let line = '';
+
+        for (const word of words) {
+
+            const testLine = line ? line + ' ' + word : word;
+
+            if (ctx.measureText(testLine).width > maxWidth && line) {
+                ctx.fillText(line, x, currentY);
+                currentY += lineHeight;
+                line = word;
+            } else {
+                line = testLine;
+            }
+        }
+
+        if (line) {
+            ctx.fillText(line, x, currentY);
+            currentY += lineHeight;
+        }
+    }
+
+    // Download PNG
+    const link = document.createElement('a');
+
+    link.download = 'test-pledge.png';
+    link.href = exportCanvas.toDataURL('image/png');
+
+    link.click();
+}
     
 </script>
     
