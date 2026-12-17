@@ -12,9 +12,9 @@ const CONFIG = {
 
 	imageFile: "background2.png",
 
-	pledgeFont: "Arial",
-	pledgeFontSize: 30,
-	pledgeFontWeight: "bold",
+	pledgeFont: "Montserrat",
+	pledgeFontSize: 28,
+	pledgeFontWeight: "600",
 	pledgeColour: "#FFFFFF",
 	
 	thankYouMessage:
